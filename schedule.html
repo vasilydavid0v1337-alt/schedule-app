@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расписание занятий - 2 курс, 1 поток</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #ffffff 50%, #f0f9ff 100%);
+            color: #1f2937;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #dbeafe;
+            padding: 24px 0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            color: #2563eb;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #4b5563;
+            margin-top: 4px;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 24px;
+            padding: 32px 0;
+        }
+
+        .calendar-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .calendar-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #374151;
+        }
+
+        .calendar-month {
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 16px;
+            color: #1f2937;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+
+        .calendar-day-header {
+            text-align: center;
+            font-weight: 600;
+            font-size: 12px;
+            color: #6b7280;
+            padding: 8px 0;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .calendar-day:disabled {
+            color: #d1d5db;
+            cursor: default;
+        }
+
+        .calendar-day.empty {
+            pointer-events: none;
+        }
+
+        .calendar-day.has-classes {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .calendar-day.has-classes:hover {
+            background: #bfdbfe;
+        }
+
+        .calendar-day.selected {
+            background: #2563eb;
+            color: white;
+            font-weight: 600;
+        }
+
+        .schedule-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .date-nav {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .nav-button {
+            background: white;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-button:hover:not(:disabled) {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
+
+        .nav-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .date-display {
+            flex: 1;
+            text-align: center;
+        }
+
+        .date-display .date {
+            font-size: 20px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .today-badge {
+            display: inline-block;
+            background: #dcfce7;
+            color: #166534;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .schedule-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .schedule-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #111827;
+        }
+
+        .no-classes {
+            text-align: center;
+            padding: 32px;
+            color: #9ca3af;
+        }
+
+        .class-item {
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+
+        .class-item:hover {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            border-color: #d1d5db;
+        }
+
+        .class-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .class-time {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #2563eb;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .class-subject {
+            font-weight: 500;
+            color: #111827;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .class-badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-lecture {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-lecture.in-person {
+            background: #fbbf24;
+            color: #78350f;
+        }
+
+        .badge-lecture.remote {
+            background: #fecaca;
+            color: #7f1d1d;
+        }
+
+        .campus-button {
+            background: white;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .campus-button:hover {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
+
+        .popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .popup.active {
+            display: flex;
+        }
+
+        .popup-content {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .popup-close {
+            float: right;
+            font-size: 24px;
+            font-weight: 300;
+            cursor: pointer;
+            color: #9ca3af;
+            border: none;
+            background: none;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+        }
+
+        .popup-close:hover {
+            color: #6b7280;
+        }
+
+        .popup-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            clear: both;
+            color: #111827;
+        }
+
+        .popup-info {
+            margin-bottom: 12px;
+        }
+
+        .popup-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .popup-value {
+            font-size: 14px;
+            color: #111827;
+            word-break: break-word;
+        }
+
+        .footer {
+            border-top: 1px solid #e5e7eb;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 24px 0;
+            margin-top: 48px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .main {
+                grid-template-columns: 1fr;
+            }
+
+            .calendar-card {
+                position: static;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .date-display .date {
+                font-size: 16px;
+            }
+
+            .calendar-grid {
+                gap: 2px;
+            }
+
+            .calendar-day {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <div class="header-content">
+                <svg class="header-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                <div>
+                    <h1>Расписание занятий</h1>
+                    <p>2 курс, 1 поток, Лечебное дело</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="main">
+            <!-- Календарь -->
+            <div class="calendar-card">
+                <h3>Календарь</h3>
+                <div class="calendar-month" id="calendarMonth"></div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+
+            <!-- Расписание -->
+            <div class="schedule-content">
+                <div class="date-nav">
+                    <button class="nav-button" id="prevBtn" onclick="previousDay()">← Назад</button>
+                    <div class="date-display">
+                        <div class="date" id="dateDisplay"></div>
+                        <div id="todayBadge"></div>
+                    </div>
+                    <button class="nav-button" id="nextBtn" onclick="nextDay()">Вперед →</button>
+                </div>
+
+                <div class="schedule-card">
+                    <h3>Расписание на день</h3>
+                    <div id="scheduleList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Расписание занятий • Весенний семестр 2025-2026</p>
+    </div>
+
+    <div class="popup" id="popup">
+        <div class="popup-content">
+            <button class="popup-close" onclick="closePopup()">×</button>
+            <div class="popup-title" id="popupTitle"></div>
+            <div class="popup-info">
+                <div class="popup-label">Кафедра</div>
+                <div class="popup-value" id="popupDepartment"></div>
+            </div>
+            <div class="popup-info">
+                <div class="popup-label">Адрес</div>
+                <div class="popup-value" id="popupLocation"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Данные расписания
+        const scheduleData = {
+            "subjects": {
+                "Микробиология, вирусология": {
+                    "department": "Микробиологии, вирусологии и иммунологии",
+                    "location": "корпус №2 СГМУ, ул. Московская, д.155Е"
+                },
+                "Нормальная физиология": {
+                    "department": "Нормальной физиологии им. И.А.Чуевского",
+                    "location": "корпус №4 СГМУ (левое крыло), ул. Б.Казачья, д.112"
+                },
+                "Биохимия": {
+                    "department": "Биохимии и клинической лабораторной диагностики",
+                    "location": "корпус №2 СГМУ, ул. Московская, д.155Е"
+                },
+                "Философия": {
+                    "department": "Философии, гуманитарных наук и психологии",
+                    "location": "корпус №1 СГМУ, ул. М.Горького, д.1"
+                },
+                "Обучение служением": {
+                    "department": "Педагогики, образовательных технологий и профессиональной коммуникации",
+                    "location": "корпус №1 СГМУ, ул. Горького, 1"
+                },
+                "Гигиена": {
+                    "department": "Общей гигиены и экологии",
+                    "location": "корпус №2 СГМУ, ул. Московская, д.155Е"
+                },
+                "Пропедевтика внутренних болезней": {
+                    "department": "Пропедевтики внутренних болезней",
+                    "location": "Областной клинический кардиологический диспансер, ул.Чернышевского, д.141"
+                },
+                "Безопасность жизнедеятельности, медицина катастроф": {
+                    "department": "Мобилизационной подготовки здравоохранения и медицины катастроф",
+                    "location": "корпус №1 СГМУ, ул. М.Горского, д.1"
+                },
+                "Специализированное и функциональное питание": {
+                    "department": "Фармацевтической технологии и биотехнологии",
+                    "location": "корпус №6 СГМУ, ул. Кутякова, 109"
+                },
+                "Элективная дисциплина по физической культуре и спорту": {
+                    "department": "Физвоспитания",
+                    "location": "ФОК, корпус №6 СГМУ 2-я очередь, ул. Б.Садовая, д.137"
+                }
+            },
+            "schedule": [
+                {"date": "2026-02-09", "dayOfWeek": "Понедельник", "classes": [{"time": "08:30-10:00", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "16:10-17:40", "subject": "Элективная дисциплина по физической культуре и спорту", "type": "Практика"}]},
+                {"date": "2026-02-10", "dayOfWeek": "Вторник", "classes": [{"time": "12:10-13:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "13:50-15:20", "subject": "Микробиология, вирусология", "type": "Практика"}]},
+                {"date": "2026-02-11", "dayOfWeek": "Среда", "classes": [{"time": "08:30-10:00", "subject": "Гигиена", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Гигиена", "type": "Практика"}, {"time": "12:20-13:50", "subject": "Гигиена", "type": "Лекция"}]},
+                {"date": "2026-02-12", "dayOfWeek": "Четверг", "classes": [{"time": "14:10-15:40", "subject": "Микробиология, вирусология", "type": "Лекция"}]},
+                {"date": "2026-02-13", "dayOfWeek": "Пятница", "classes": [{"time": "08:30-10:00", "subject": "Обучение служением", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Философия", "type": "Практика"}]},
+                {"date": "2026-02-16", "dayOfWeek": "Понедельник", "classes": [{"time": "08:30-10:00", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "16:10-17:40", "subject": "Элективная дисциплина по физической культуре и спорту", "type": "Практика"}]},
+                {"date": "2026-02-17", "dayOfWeek": "Вторник", "classes": [{"time": "12:10-13:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "13:50-15:20", "subject": "Микробиология, вирусология", "type": "Практика"}]},
+                {"date": "2026-02-18", "dayOfWeek": "Среда", "classes": [{"time": "08:30-10:00", "subject": "Гигиена", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Гигиена", "type": "Практика"}]},
+                {"date": "2026-02-19", "dayOfWeek": "Четверг", "classes": [{"time": "11:50-13:20", "subject": "Гигиена", "type": "Практика"}, {"time": "13:30-15:00", "subject": "Гигиена", "type": "Практика"}, {"time": "15:10-16:40", "subject": "Гигиена", "type": "Практика"}]},
+                {"date": "2026-02-20", "dayOfWeek": "Пятница", "classes": [{"time": "08:30-10:00", "subject": "Обучение служением", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Философия", "type": "Практика"}]},
+                {"date": "2026-02-23", "dayOfWeek": "Понедельник", "classes": [{"time": "08:30-10:00", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Микробиология, вирусология", "type": "Практика"}]},
+                {"date": "2026-02-25", "dayOfWeek": "Среда", "classes": [{"time": "08:30-10:00", "subject": "Гигиена", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Гигиена", "type": "Практика"}]},
+                {"date": "2026-03-02", "dayOfWeek": "Понедельник", "classes": [{"time": "08:30-10:00", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "16:10-17:40", "subject": "Элективная дисциплина по физической культуре и спорту", "type": "Практика"}]},
+                {"date": "2026-03-03", "dayOfWeek": "Вторник", "classes": [{"time": "12:10-13:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "13:50-15:20", "subject": "Микробиология, вирусология", "type": "Практика"}]},
+                {"date": "2026-03-04", "dayOfWeek": "Среда", "classes": [{"time": "08:30-10:00", "subject": "Гигиена", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Гигиена", "type": "Практика"}, {"time": "12:20-13:50", "subject": "Гигиена", "type": "Лекция"}]},
+                {"date": "2026-03-05", "dayOfWeek": "Четверг", "classes": [{"time": "14:10-15:40", "subject": "Микробиология, вирусология", "type": "Лекция"}]},
+                {"date": "2026-03-06", "dayOfWeek": "Пятница", "classes": [{"time": "08:30-10:00", "subject": "Обучение служением", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Философия", "type": "Практика"}]},
+                {"date": "2026-03-09", "dayOfWeek": "Понедельник", "classes": [{"time": "08:30-10:00", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "16:10-17:40", "subject": "Элективная дисциплина по физической культуре и спорту", "type": "Практика"}]},
+                {"date": "2026-03-10", "dayOfWeek": "Вторник", "classes": [{"time": "12:10-13:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "13:50-15:20", "subject": "Микробиология, вирусология", "type": "Практика"}]},
+                {"date": "2026-03-11", "dayOfWeek": "Среда", "classes": [{"time": "08:30-10:00", "subject": "Гигиена", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Гигиена", "type": "Практика"}]},
+                {"date": "2026-03-12", "dayOfWeek": "Четверг", "classes": [{"time": "11:50-13:20", "subject": "Гигиена", "type": "Практика"}, {"time": "13:30-15:00", "subject": "Гигиена", "type": "Практика"}, {"time": "15:10-16:40", "subject": "Гигиена", "type": "Практика"}]},
+                {"date": "2026-03-13", "dayOfWeek": "Пятница", "classes": [{"time": "08:30-10:00", "subject": "Обучение служением", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Философия", "type": "Практика"}]},
+                {"date": "2026-03-16", "dayOfWeek": "Понедельник", "classes": [{"time": "08:30-10:00", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Микробиология, вирусология", "type": "Практика"}]},
+                {"date": "2026-03-18", "dayOfWeek": "Среда", "classes": [{"time": "08:30-10:00", "subject": "Гигиена", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Гигиена", "type": "Практика"}]},
+                {"date": "2026-04-06", "dayOfWeek": "Понедельник", "classes": [{"time": "08:30-10:00", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "16:10-17:40", "subject": "Элективная дисциплина по физической культуре и спорту", "type": "Практика"}]},
+                {"date": "2026-04-07", "dayOfWeek": "Вторник", "classes": [{"time": "12:10-13:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "13:50-15:20", "subject": "Микробиология, вирусология", "type": "Практика"}]},
+                {"date": "2026-04-08", "dayOfWeek": "Среда", "classes": [{"time": "08:30-10:00", "subject": "Гигиена", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Гигиена", "type": "Практика"}, {"time": "12:20-13:50", "subject": "Гигиена", "type": "Лекция"}]},
+                {"date": "2026-04-09", "dayOfWeek": "Четверг", "classes": [{"time": "14:10-15:40", "subject": "Микробиология, вирусология", "type": "Лекция"}]},
+                {"date": "2026-04-10", "dayOfWeek": "Пятница", "classes": [{"time": "08:30-10:00", "subject": "Обучение служением", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Философия", "type": "Практика"}]},
+                {"date": "2026-04-13", "dayOfWeek": "Понедельник", "classes": [{"time": "08:30-10:00", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "16:10-17:40", "subject": "Элективная дисциплина по физической культуре и спорту", "type": "Практика"}]},
+                {"date": "2026-04-14", "dayOfWeek": "Вторник", "classes": [{"time": "12:10-13:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "13:50-15:20", "subject": "Микробиология, вирусология", "type": "Практика"}]},
+                {"date": "2026-04-15", "dayOfWeek": "Среда", "classes": [{"time": "08:30-10:00", "subject": "Гигиена", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Гигиена", "type": "Практика"}]},
+                {"date": "2026-04-16", "dayOfWeek": "Четверг", "classes": [{"time": "11:50-13:20", "subject": "Гигиена", "type": "Практика"}, {"time": "13:30-15:00", "subject": "Гигиена", "type": "Практика"}, {"time": "15:10-16:40", "subject": "Гигиена", "type": "Практика"}]},
+                {"date": "2026-04-17", "dayOfWeek": "Пятница", "classes": [{"time": "08:30-10:00", "subject": "Обучение служением", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Философия", "type": "Практика"}]},
+                {"date": "2026-04-20", "dayOfWeek": "Понедельник", "classes": [{"time": "08:30-10:00", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Микробиология, вирусология", "type": "Практика"}]},
+                {"date": "2026-04-22", "dayOfWeek": "Среда", "classes": [{"time": "08:30-10:00", "subject": "Гигиена", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Гигиена", "type": "Практика"}]},
+                {"date": "2026-05-11", "dayOfWeek": "Понедельник", "classes": [{"time": "08:30-10:00", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "16:10-17:40", "subject": "Элективная дисциплина по физической культуре и спорту", "type": "Практика"}]},
+                {"date": "2026-05-12", "dayOfWeek": "Вторник", "classes": [{"time": "12:10-13:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "13:50-15:20", "subject": "Микробиология, вирусология", "type": "Практика"}]},
+                {"date": "2026-05-13", "dayOfWeek": "Среда", "classes": [{"time": "08:30-10:00", "subject": "Гигиена", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Гигиена", "type": "Практика"}, {"time": "12:20-13:50", "subject": "Гигиена", "type": "Лекция"}]},
+                {"date": "2026-05-14", "dayOfWeek": "Четверг", "classes": [{"time": "14:10-15:40", "subject": "Микробиология, вирусология", "type": "Лекция"}]},
+                {"date": "2026-05-15", "dayOfWeek": "Пятница", "classes": [{"time": "08:30-10:00", "subject": "Обучение служением", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Философия", "type": "Практика"}]},
+                {"date": "2026-05-18", "dayOfWeek": "Понедельник", "classes": [{"time": "08:30-10:00", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "16:10-17:40", "subject": "Элективная дисциплина по физической культуре и спорту", "type": "Практика"}]},
+                {"date": "2026-05-19", "dayOfWeek": "Вторник", "classes": [{"time": "12:10-13:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "13:50-15:20", "subject": "Микробиология, вирусология", "type": "Практика"}]},
+                {"date": "2026-05-20", "dayOfWeek": "Среда", "classes": [{"time": "08:30-10:00", "subject": "Гигиена", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Гигиена", "type": "Практика"}]},
+                {"date": "2026-05-21", "dayOfWeek": "Четверг", "classes": [{"time": "11:50-13:20", "subject": "Гигиена", "type": "Практика"}, {"time": "13:30-15:00", "subject": "Гигиена", "type": "Практика"}, {"time": "15:10-16:40", "subject": "Гигиена", "type": "Практика"}]},
+                {"date": "2026-05-22", "dayOfWeek": "Пятница", "classes": [{"time": "08:30-10:00", "subject": "Обучение служением", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Философия", "type": "Практика"}]},
+                {"date": "2026-05-25", "dayOfWeek": "Понедельник", "classes": [{"time": "08:30-10:00", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "16:10-17:40", "subject": "Элективная дисциплина по физической культуре и спорту", "type": "Практика"}]},
+                {"date": "2026-05-26", "dayOfWeek": "Вторник", "classes": [{"time": "12:10-13:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "13:50-15:20", "subject": "Микробиология, вирусология", "type": "Практика"}]},
+                {"date": "2026-05-27", "dayOfWeek": "Среда", "classes": [{"time": "08:30-10:00", "subject": "Гигиена", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Гигиена", "type": "Практика"}, {"time": "12:20-13:50", "subject": "Гигиена", "type": "Лекция"}]},
+                {"date": "2026-05-28", "dayOfWeek": "Четверг", "classes": [{"time": "14:10-15:40", "subject": "Микробиология, вирусология", "type": "Лекция"}]},
+                {"date": "2026-05-29", "dayOfWeek": "Пятница", "classes": [{"time": "08:30-10:00", "subject": "Обучение служением", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Философия", "type": "Практика"}]},
+                {"date": "2026-06-01", "dayOfWeek": "Понедельник", "classes": [{"time": "08:30-10:00", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "16:10-17:40", "subject": "Элективная дисциплина по физической культуре и спорту", "type": "Практика"}]},
+                {"date": "2026-06-02", "dayOfWeek": "Вторник", "classes": [{"time": "12:10-13:40", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "13:50-15:20", "subject": "Микробиология, вирусология", "type": "Практика"}]},
+                {"date": "2026-06-03", "dayOfWeek": "Среда", "classes": [{"time": "08:30-10:00", "subject": "Гигиена", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Гигиена", "type": "Практика"}]},
+                {"date": "2026-06-04", "dayOfWeek": "Четверг", "classes": [{"time": "11:50-13:20", "subject": "Гигиена", "type": "Практика"}, {"time": "13:30-15:00", "subject": "Гигиена", "type": "Практика"}, {"time": "15:10-16:40", "subject": "Гигиена", "type": "Практика"}]},
+                {"date": "2026-06-05", "dayOfWeek": "Пятница", "classes": [{"time": "08:30-10:00", "subject": "Обучение служением", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Философия", "type": "Практика"}]},
+                {"date": "2026-06-08", "dayOfWeek": "Понедельник", "classes": [{"time": "08:30-10:00", "subject": "Микробиология, вирусология", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Микробиология, вирусология", "type": "Практика"}]},
+                {"date": "2026-06-10", "dayOfWeek": "Среда", "classes": [{"time": "08:30-10:00", "subject": "Гигиена", "type": "Практика"}, {"time": "10:10-11:40", "subject": "Гигиена", "type": "Практика"}]}
+            ]
+        };
+
+        let currentDayIndex = 0;
+        const schedule = scheduleData.schedule;
+        const subjects = scheduleData.subjects;
+
+        // Инициализация
+        function init() {
+            // Найти сегодняшний день
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const todayIndex = schedule.findIndex(day => {
+                const dayDate = new Date(day.date);
+                dayDate.setHours(0, 0, 0, 0);
+                return dayDate.getTime() === today.getTime();
+            });
+
+            currentDayIndex = todayIndex >= 0 ? todayIndex : 0;
+            renderCalendar();
+            renderSchedule();
+        }
+
+        // Рендер календаря
+        function renderCalendar() {
+            const currentDate = new Date(schedule[currentDayIndex].date);
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            document.getElementById('calendarMonth').textContent = 
+                new Date(year, month).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDayOfWeek = firstDay.getDay();
+
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            // Дни недели
+            const dayNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+            dayNames.forEach(day => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'calendar-day-header';
+                dayHeader.textContent = day;
+                grid.appendChild(dayHeader);
+            });
+
+            // Пустые ячейки до первого дня
+            for (let i = 0; i < startingDayOfWeek; i++) {
+                const emptyDay = document.createElement('button');
+                emptyDay.className = 'calendar-day empty';
+                emptyDay.disabled = true;
+                grid.appendChild(emptyDay);
+            }
+
+            // Дни месяца
+            for (let i = 1; i <= daysInMonth; i++) {
+                const date = new Date(year, month, i);
+                const dateStr = date.toISOString().split('T')[0];
+
+                const dayButton = document.createElement('button');
+                dayButton.className = 'calendar-day';
+                dayButton.textContent = i;
+
+                // Проверить, есть ли занятия в этот день
+                const hasClasses = schedule.some(day => day.date === dateStr && day.classes.length > 0);
+                if (hasClasses) {
+                    dayButton.classList.add('has-classes');
+                }
+
+                // Выделить выбранный день
+                if (schedule[currentDayIndex].date === dateStr) {
+                    dayButton.classList.add('selected');
+                }
+
+                dayButton.onclick = () => {
+                    const index = schedule.findIndex(day => day.date === dateStr);
+                    if (index >= 0) {
+                        currentDayIndex = index;
+                        renderCalendar();
+                        renderSchedule();
+                    }
+                };
+
+                grid.appendChild(dayButton);
+            }
+        }
+
+        // Рендер расписания
+        function renderSchedule() {
+            const currentDay = schedule[currentDayIndex];
+            const date = new Date(currentDay.date);
+
+            // Обновить дату
+            document.getElementById('dateDisplay').textContent = 
+                date.toLocaleDateString('ru-RU', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            // Проверить, сегодня ли это
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            date.setHours(0, 0, 0, 0);
+
+            const todayBadgeEl = document.getElementById('todayBadge');
+            if (date.getTime() === today.getTime()) {
+                todayBadgeEl.innerHTML = '<div class="today-badge">Сегодня</div>';
+            } else {
+                todayBadgeEl.innerHTML = '';
+            }
+
+            // Обновить кнопки навигации
+            document.getElementById('prevBtn').disabled = currentDayIndex === 0;
+            document.getElementById('nextBtn').disabled = currentDayIndex === schedule.length - 1;
+
+            // Рендер расписания
+            const scheduleList = document.getElementById('scheduleList');
+            if (currentDay.classes.length === 0) {
+                scheduleList.innerHTML = '<div class="no-classes">В этот день нет занятий</div>';
+                return;
+            }
+
+            scheduleList.innerHTML = currentDay.classes.map((cls, idx) => {
+                const subjectInfo = subjects[cls.subject];
+                const isLecture = cls.type === 'Лекция';
+                const isInPerson = subjectInfo?.location?.length > 0;
+
+                let lectureType = '';
+                if (isLecture) {
+                    lectureType = isInPerson ? 'Очная лекция' : 'Заочная лекция';
+                }
+
+                return `
+                    <div class="class-item">
+                        <div class="class-time">${cls.time}</div>
+                        <div class="class-subject">${cls.subject}</div>
+                        <div class="class-badges">
+                            ${isLecture ? `<span class="badge badge-lecture ${isInPerson ? 'in-person' : 'remote'}">${lectureType}</span>` : ''}
+                            ${subjectInfo ? `<button class="campus-button" onclick="showPopup('${cls.subject}')">📍 Корпус</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Навигация
+        function previousDay() {
+            if (currentDayIndex > 0) {
+                currentDayIndex--;
+                renderCalendar();
+                renderSchedule();
+            }
+        }
+
+        function nextDay() {
+            if (currentDayIndex < schedule.length - 1) {
+                currentDayIndex++;
+                renderCalendar();
+                renderSchedule();
+            }
+        }
+
+        // Попап
+        function showPopup(subjectName) {
+            const info = subjects[subjectName];
+            if (!info) return;
+
+            document.getElementById('popupTitle').textContent = subjectName;
+            document.getElementById('popupDepartment').textContent = info.department;
+            document.getElementById('popupLocation').textContent = info.location;
+            document.getElementById('popup').classList.add('active');
+        }
+
+        function closePopup() {
+            document.getElementById('popup').classList.remove('active');
+        }
+
+        // Закрыть попап при клике вне его
+        document.getElementById('popup').addEventListener('click', (e) => {
+            if (e.target.id === 'popup') {
+                closePopup();
+            }
+        });
+
+        // Инициализировать при загрузке
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
